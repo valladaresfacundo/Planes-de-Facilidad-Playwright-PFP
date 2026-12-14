@@ -1,0 +1,4 @@
+2026-12-11T20:49:37.778Z document GET 200 http://portal-agente-qa.apps.ocp-test-hc.agip.gob.ar/ :: <!doctype html> <html data-n-head-ssr lang="es" data-n-head="%7B%22lang%22:%7B%22ssr%22:%22es%22%7D%7D"> <head > <meta data-n-head="ssr" charset="utf-8"><meta data-n-head="ssr" name="viewport" content
+2026-12-11T20:49:41.374Z fetch GET 200 http://portal-agente-qa.apps.ocp-test-hc.agip.gob.ar/_nuxt-clear-token :: {"ok":true}
+2026-12-11T20:49:41.615Z document POST 200 http://portal-agente-qa.apps.ocp-test-hc.agip.gob.ar/ :: <!doctype html> <html data-n-head-ssr lang="es" data-n-head="%7B%22lang%22:%7B%22ssr%22:%22es%22%7D%7D"> <head > <meta data-n-head="ssr" charset="utf-8"><meta data-n-head="ssr" name="viewport" content
+2026-12-11T20:49:44.485Z fetch GET 200 http://portal-agente-qa.apps.ocp-test-hc.agip.gob.ar/_nuxt-clear-token :: {"ok":true}
