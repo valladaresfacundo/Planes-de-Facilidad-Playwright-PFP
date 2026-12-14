@@ -5,10 +5,10 @@
 
 const { test, expect } = require('@playwright/test');
 const { LoginPage }    = require('../../pages/LoginPage');
-const { AMBIENTES, CONTRIBUYENTES, SIGN_CCT } = require('../../fixtures/test-data');
+const { AMBIENTE, AMBIENTES, CONTRIBUYENTES, SIGN_CCT } = require('../../fixtures/test-data');
 
-const URL_BASE_QA_AV = 'http://portal-cct-qa-av.apps.ocp-test-hc.agip.gob.ar';
-const URL_LOGIN_QA_AV = AMBIENTES.QA_AV;
+const URL_BASE_QA_AV = AMBIENTES[AMBIENTE].replace(/\/login$/, ''); // AMBIENTE=QA_HOMO → portal-cct-qa
+const URL_LOGIN_QA_AV = AMBIENTES[AMBIENTE];
 
 // ─── Helper: login en QA_AV y activa monitor de consola/red ──────────────────
 async function loginQaAvConMonitor(page) {
@@ -57,7 +57,7 @@ test.describe('Migración NodeJS 20 — QA_AV — Focos de Riesgo', () => {
     page.on('response', response => {
       const url    = response.url();
       const status = response.status();
-      if (url.includes('portal-cct-qa-av') && url.match(/\.js(\?|$)/)) {
+      if (url.includes(new URL(URL_BASE_QA_AV).host) && url.match(/\.js(\?|$)/)) {
         jsRequests.push({ url: url.split('/').pop(), status });
       }
       if (status === 404 && url.match(/\.(js|css|woff2?|png|svg|ico)(\?|$)/)) {
@@ -107,7 +107,7 @@ test.describe('Migración NodeJS 20 — QA_AV — Focos de Riesgo', () => {
 
     page.on('response', response => {
       const url = response.url();
-      if (url.includes('portal-cct-qa-av') && url.match(/\.js(\?|$)/)) {
+      if (url.includes(new URL(URL_BASE_QA_AV).host) && url.match(/\.js(\?|$)/)) {
         jsRequests.push({ url: url.split('/').pop(), status: response.status() });
       }
     });

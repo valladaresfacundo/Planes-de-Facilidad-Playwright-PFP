@@ -4,7 +4,7 @@
 // v-select de Vuetify (role=button con el nombre del campo) y la consulta va
 // a POST api-agente/api/Reportes/ReportePlanFacilidades (13–21 s en QA).
 const { LoginAgentePage } = require('./LoginAgentePage');
-const { AMBIENTES_AGENTE, AGENTE, SIGN_AGENTE } = require('../fixtures/test-data');
+const { AMBIENTE, AMBIENTES_AGENTE, AGENTE, SIGN_AGENTE } = require('../fixtures/test-data');
 
 const TIMEOUT_CONSULTA = 120000;
 
@@ -16,7 +16,8 @@ class ReportePlanesFacilidadesPage {
 
   async abrir(perfil = AGENTE.perfiles.AgentePFP) {
     const login = new LoginAgentePage(this.page);
-    await login.login(AMBIENTES_AGENTE.QA_AV, AGENTE.usuario, perfil, SIGN_AGENTE);
+    // AMBIENTE=QA_HOMO (o AMBIENTE_AGENTE=QA_HOMO, por compatibilidad) corre contra Homologación.
+    await login.login(AMBIENTES_AGENTE[process.env.AMBIENTE_AGENTE || AMBIENTE], AGENTE.usuario, perfil, SIGN_AGENTE);
     this.portal = login.obtenerPagina();
     await this.portal.waitForLoadState('networkidle');
     await this.portal.getByRole('link', { name: 'Reportes' }).click();

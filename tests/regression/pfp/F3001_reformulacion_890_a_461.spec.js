@@ -35,7 +35,7 @@ const { test, expect } = require('@playwright/test');
 const { LoginPage } = require('../../../pages/LoginPage');
 const { PFPPage } = require('../../../pages/PFPPage');
 const { buscarPlanPorSolicitud: buscarPlanEnMongo, estadoActual } = require('../../../lib/mongoAdmin');
-const { AMBIENTES, CONTRIBUYENTES, SIGN_CCT, PLANES_CONOCIDOS } = require('../../../fixtures/test-data');
+const { AMBIENTE, AMBIENTES, CONTRIBUYENTES, SIGN_CCT, PLANES_CONOCIDOS } = require('../../../fixtures/test-data');
 
 async function confirmarPrevisualizacionSiAparece(portalPage) {
   for (let i = 0; i < 10; i++) {
@@ -67,7 +67,7 @@ test('TC_REG_REFORMULAR_001 — reformular un plan 890 (con cuota 1 paga) hacia 
   );
 
   const loginPage = new LoginPage(page);
-  await loginPage.login(AMBIENTES.QA_AV, CONTRIBUYENTES.con890.cuit, SIGN_CCT);
+  await loginPage.login(AMBIENTES[AMBIENTE], CONTRIBUYENTES.con890.cuit, SIGN_CCT);
   const portalPage = loginPage.obtenerPagina();
   const pfpPage = new PFPPage(portalPage);
 

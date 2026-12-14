@@ -28,7 +28,7 @@ test('TC_REG_F3013_001 — nulificar (si hace falta) y revertir la nulidad vía 
 
   const idSolicitud = PLANES_CONOCIDOS.paraNulidad;
   const cuit = CONTRIBUYENTES.conPlan.cuit;
-  const cliente = new PfpApiClient(request, 'qa-av');
+  const cliente = new PfpApiClient(request);
   await cliente.autenticar(cuit, SIGN_CCT);
 
   let docs = await buscarPlanEnMongo(idSolicitud);

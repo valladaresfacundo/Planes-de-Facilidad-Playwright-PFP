@@ -32,7 +32,7 @@ test('TC_REG_F3014_001 — pagar y anular el pago de una cuota', async ({ page, 
   const { nro } = await primeraCuotaLibre(solicitud);
   console.log(`TC_REG_F3014_001 — plan ${solicitud}, cuota ${nro}`);
 
-  const cliente = new PfpApiClient(request, 'qa-av');
+  const cliente = new PfpApiClient(request);
   const transactionPago = await operarCuota(cliente, solicitud, nro, { resultado: 'pago' });
   expect(transactionPago, 'El pago (F3010) debe devolver un transaction real').toBeTruthy();
 

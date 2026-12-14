@@ -29,7 +29,7 @@ test('TC_REG_F3011_001 — rechazar cuota 1 dispara Nulidad automática, y Rever
 
   const idSolicitud = PLANES_CONOCIDOS.paraNulidad;
   const cuit = CONTRIBUYENTES.conPlan.cuit;
-  const cliente = new PfpApiClient(request, 'qa-av');
+  const cliente = new PfpApiClient(request);
   await cliente.autenticar(cuit, SIGN_CCT);
 
   let docs = await buscarPlanEnMongo(idSolicitud);

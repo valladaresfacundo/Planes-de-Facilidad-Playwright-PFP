@@ -16,9 +16,9 @@
 const { test, expect } = require('@playwright/test');
 const { LoginAgentePage } = require('../../../pages/LoginAgentePage');
 const { planNulo } = require('../../../lib/fabricaPlanes');
-const { AMBIENTES_AGENTE, AGENTE, SIGN_AGENTE, EXPEDIENTE_REVERSA } = require('../../../fixtures/test-data');
+const { AMBIENTE, AMBIENTES_AGENTE, AGENTE, SIGN_AGENTE, EXPEDIENTE_REVERSA } = require('../../../fixtures/test-data');
 
-const URL_AGENTE_QA = AMBIENTES_AGENTE.QA_AV;
+const URL_AGENTE_QA = AMBIENTES_AGENTE[AMBIENTE];
 
 test.describe('F3013 — Reversa de Nulidad (Portal Agente)', () => {
 

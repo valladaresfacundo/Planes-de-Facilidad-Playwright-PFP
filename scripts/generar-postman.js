@@ -662,7 +662,7 @@ const coleccion = {
   event: [script('prerequest', PRE_COLECCION)],
   variable: [
     variable('cuit', CONTRIBUYENTES.conPlan.cuit, 'CUIT del contribuyente titular del plan'),
-    variable('solicitud', '1523073212', 'Nro. de solicitud del plan'),
+    variable('solicitud', '1523073213', 'Nro. de solicitud del plan'),
     variable('anio', new Date().getFullYear(), 'Año para ObtenerPlanesDePago'),
     variable('nroCuota', 2, 'Cuota sobre la que operan los flujos 01-06 (nunca 1 para rechazos)'),
     variable('maxIntentos', 30, 'Reintentos de los pasos "Esperar ..."'),

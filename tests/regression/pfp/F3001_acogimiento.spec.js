@@ -16,7 +16,7 @@ const { test, expect } = require('@playwright/test');
 const { LoginPage }    = require('../../../pages/LoginPage');
 const { PFPPage }      = require('../../../pages/PFPPage');
 const { cuitConDeuda } = require('../../../lib/deudaEjecucion');
-const { AMBIENTES, SIGN_CCT, PFP } = require('../../../fixtures/test-data');
+const { AMBIENTE, AMBIENTES, SIGN_CCT, PFP } = require('../../../fixtures/test-data');
 
 test.describe('F3001 — Acogimiento (Planes / Moratoria)', () => {
 
@@ -24,7 +24,7 @@ test.describe('F3001 — Acogimiento (Planes / Moratoria)', () => {
   // pool CUITS_EJECUCION, que se recarga solo si le quedan pocos períodos.
   async function loginYNavegar(page) {
     const loginPage = new LoginPage(page);
-    await loginPage.login(AMBIENTES.QA_AV, await cuitConDeuda(page.request), SIGN_CCT);
+    await loginPage.login(AMBIENTES[AMBIENTE], await cuitConDeuda(page.request), SIGN_CCT);
     const portalPage = loginPage.obtenerPagina();
     const pfpPage = new PFPPage(portalPage);
     await pfpPage.irAPlanesYMoratoria();

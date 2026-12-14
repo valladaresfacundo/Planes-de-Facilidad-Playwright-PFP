@@ -61,7 +61,7 @@ test('TC_REG_F3003_001 — caducar el plan VIGENTE conocido vía GenerarCaducida
   test.skip(!PLANES_CONOCIDOS.vigente, 'Requiere PLANES_CONOCIDOS.vigente en fixtures/test-data.js');
   test.skip(!process.env.MONGO_URI, 'Requiere MONGO_URI en .env — ver .env.example y lib/mongoAdmin.js');
 
-  const cliente = new PfpApiClient(request, 'qa-av');
+  const cliente = new PfpApiClient(request);
   await cliente.autenticar(CUIT_AUTENTICADO, SIGN_CCT);
 
   const { resumen, detalle } = await cliente.buscarPlanPorSolicitud({

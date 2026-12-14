@@ -39,7 +39,7 @@ test('TC_REG_CA_001 — rechazar el débito de una CA en curso (CA_ENVIADA_DEBIT
 
   const idSolicitud = PLANES_CONOCIDOS.paraCAEnviadaDebito;
   const cuit = CONTRIBUYENTES.conPlan.cuit;
-  const cliente = new PfpApiClient(request, 'qa-av');
+  const cliente = new PfpApiClient(request);
   await cliente.autenticar(cuit, SIGN_CCT);
 
   const { estado: estadoInicial } = await estadoPlan(idSolicitud);
@@ -74,7 +74,7 @@ test('TC_REG_CA_002 — rehabilitar una CA rechazada (CA_RECHAZADA → CA_REHABI
 
   const idSolicitud = PLANES_CONOCIDOS.paraCARechazada;
   const cuit = CONTRIBUYENTES.conPlan.cuit;
-  const cliente = new PfpApiClient(request, 'qa-av');
+  const cliente = new PfpApiClient(request);
   await cliente.autenticar(cuit, SIGN_CCT);
 
   const { doc, estado: estadoInicial } = await estadoPlan(idSolicitud);
@@ -94,7 +94,7 @@ test('TC_REG_CA_003 — cerrar el ciclo desde una CA rehabilitada (CA_REHABILITA
 
   const idSolicitud = PLANES_CONOCIDOS.paraCARehabilitada;
   const cuit = CONTRIBUYENTES.conPlan.cuit;
-  const cliente = new PfpApiClient(request, 'qa-av');
+  const cliente = new PfpApiClient(request);
   await cliente.autenticar(cuit, SIGN_CCT);
 
   let { doc, estado } = await estadoPlan(idSolicitud);

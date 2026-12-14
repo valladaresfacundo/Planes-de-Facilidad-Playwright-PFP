@@ -116,7 +116,7 @@ class PFPPage {
 
   // Hace click en Continuar
   async clickContinuar() {
-    await this.page.getByRole('button', { name: 'Continuar' }).click();
+    await this.page.getByRole('button', { name: 'Continuar' }).last().click();
     await this.page.waitForLoadState('networkidle');
   }
 
@@ -265,11 +265,11 @@ class PFPPage {
   // mensaje de bloqueo ("La primer cuota del plan debe estar paga") NO está
   // presente.
   async confirmarCancelacionAnticipada() {
-    await this.page.getByRole('button', { name: 'Continuar' }).click();
+    await this.page.getByRole('button', { name: 'Continuar' }).last().click();
     await this.page.waitForLoadState('networkidle');
     await this.page.waitForTimeout(800);
 
-    await this.page.getByRole('button', { name: 'Continuar' }).click();
+    await this.page.getByRole('button', { name: 'Continuar' }).last().click();
     await this.page.waitForLoadState('networkidle');
     await this.page.waitForTimeout(800);
 

@@ -24,7 +24,7 @@ const { PFPPage } = require('../../../pages/PFPPage');
 const { PfpApiClient } = require('../../../lib/pfpApiClient');
 const { obtenerIdDebito, withTracerInstance } = require('../../../lib/mongoAdmin');
 const { planParaCA, cuitDelPlan } = require('../../../lib/fabricaPlanes');
-const { AMBIENTES, SIGN_CCT } = require('../../../fixtures/test-data');
+const { AMBIENTE, AMBIENTES, SIGN_CCT } = require('../../../fixtures/test-data');
 
 test('TC_REG_F3008_001 — generar CA real, débito (F3009) y pago de la CA (F3008)', async ({ page, request }) => {
   test.skip(!process.env.MONGO_URI, 'Requiere MONGO_URI en .env (la fábrica de planes valida el estado en Mongo)');
@@ -33,7 +33,7 @@ test('TC_REG_F3008_001 — generar CA real, débito (F3009) y pago de la CA (F30
   const idSolicitud = await planParaCA(page);
   test.skip(!idSolicitud, 'Sin plan VIGENTE de 3+ cuotas limpio y NO_FABRICAR=1');
   const cuit = await cuitDelPlan(idSolicitud);
-  const cliente = new PfpApiClient(request, 'qa-av');
+  const cliente = new PfpApiClient(request);
   await cliente.autenticar(cuit, SIGN_CCT);
 
   // Paso 1 — pagar cuota 1 si todavía no está paga (precondición real de F3005)
@@ -64,7 +64,7 @@ test('TC_REG_F3008_001 — generar CA real, débito (F3009) y pago de la CA (F30
 
   // Paso 2 — F3005 real: generar la CA de verdad por UI (único camino conocido)
   const loginPage = new LoginPage(page);
-  await loginPage.login(AMBIENTES.QA_AV, cuit, SIGN_CCT);
+  await loginPage.login(AMBIENTES[AMBIENTE], cuit, SIGN_CCT);
   const portalPage = loginPage.obtenerPagina();
   const pfpPage = new PFPPage(portalPage);
 

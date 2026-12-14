@@ -10,6 +10,13 @@ const AMBIENTES = {
   DEV20:   'http://portal-cct20-dev.apps.ocp-test-hc.agip.gob.ar/login',
 };
 
+// Ambiente de ejecución de la suite: AMBIENTE=QA_HOMO para Homologación (QA_AV por defecto).
+// Portal contribuyente/agente usan AMBIENTES[AMBIENTE]; las APIs usan AMBIENTE_API
+// ("qa-av" o "qa"). QA_AV y QA_HOMO comparten la base Mongo (mismos planes).
+const AMBIENTE = process.env.AMBIENTE || 'QA_AV';
+if (!['QA_AV', 'QA_HOMO'].includes(AMBIENTE)) throw new Error(`AMBIENTE desconocido: "${AMBIENTE}". Usar QA_AV o QA_HOMO.`);
+const AMBIENTE_API = AMBIENTE === 'QA_HOMO' ? 'qa' : 'qa-av';
+
 const AMBIENTES_AGENTE = {
   QA_HOMO: 'http://portal-agente-qa.apps.ocp-test-hc.agip.gob.ar/',
   QA_AV:   'http://portal-agente-qa-av.apps.ocp-test-hc.agip.gob.ar/', // NodeJS 20.3+ — reemplaza a DEV20 (2026-08-19)
@@ -354,4 +361,4 @@ const EXPEDIENTE_REVERSA = {
   reparticion: 'DGR',
 };
 
-module.exports = { AMBIENTES, AMBIENTES_AGENTE, AMBIENTES_API, CONTRIBUYENTES, CUITS_EJECUCION, SIGN_CCT, CUIT_AUTENTICADO, PFP, AGENTE, SIGN_AGENTE, PLANES_CONOCIDOS, EXPEDIENTE_REVERSA };
+module.exports = { AMBIENTE, AMBIENTE_API, AMBIENTES, AMBIENTES_AGENTE, AMBIENTES_API, CONTRIBUYENTES, CUITS_EJECUCION, SIGN_CCT, CUIT_AUTENTICADO, PFP, AGENTE, SIGN_AGENTE, PLANES_CONOCIDOS, EXPEDIENTE_REVERSA };

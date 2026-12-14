@@ -5,9 +5,9 @@
 
 const { test, expect } = require('@playwright/test');
 const { LoginAgentePage } = require('../../../pages/LoginAgentePage');
-const { AMBIENTES_AGENTE, AGENTE, SIGN_AGENTE } = require('../../../fixtures/test-data');
+const { AMBIENTE, AMBIENTES_AGENTE, AGENTE, SIGN_AGENTE } = require('../../../fixtures/test-data');
 
-const URL_AGENTE_QA_AV = AMBIENTES_AGENTE.QA_AV;
+const URL_AGENTE_QA_AV = AMBIENTES_AGENTE[AMBIENTE];
 
 test.describe('Regresión — Portal Agente QA_AV — Perfiles y Permisos', () => {
 

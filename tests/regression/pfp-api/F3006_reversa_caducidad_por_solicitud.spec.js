@@ -54,7 +54,7 @@ test('TC_REG_F3006_001 — caducar (si hace falta) y revertir la caducidad vía 
   test.skip(!process.env.MONGO_URI, 'Requiere MONGO_URI en .env — ver .env.example y lib/mongoAdmin.js');
 
   const idSolicitud = PLANES_CONOCIDOS.vigente;
-  const cliente = new PfpApiClient(request, 'qa-av');
+  const cliente = new PfpApiClient(request);
   await cliente.autenticar(CUIT_AUTENTICADO, SIGN_CCT);
 
   let docs = await buscarPlanEnMongo(idSolicitud);

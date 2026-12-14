@@ -23,7 +23,7 @@ const { SIGN_CCT, PLANES_CONOCIDOS, CONTRIBUYENTES } = require('../../../fixture
 test('TC_REG_F3002_001 — cancelar el plan cuando todas las cuotas están pagas', async ({ request }) => {
   test.skip(!PLANES_CONOCIDOS.paraCancelar, 'Requiere PLANES_CONOCIDOS.paraCancelar en fixtures/test-data.js');
 
-  const cliente = new PfpApiClient(request, 'qa-av');
+  const cliente = new PfpApiClient(request);
   await cliente.autenticar(CONTRIBUYENTES.conPlan.cuit, SIGN_CCT);
 
   const { resumen, detalle } = await cliente.buscarPlanPorSolicitud({

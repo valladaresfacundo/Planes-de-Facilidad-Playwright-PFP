@@ -90,7 +90,7 @@ test('BUG_52821 — F3010 no debería aceptar el pago de una cuota si el plan no
   test.skip(!process.env.MONGO_URI, 'Requiere MONGO_URI en .env — ver .env.example y lib/mongoAdmin.js');
 
   const idSolicitud = PLANES_CONOCIDOS.vigente;
-  const cliente = new PfpApiClient(request, 'qa-av');
+  const cliente = new PfpApiClient(request);
   await cliente.autenticar(CUIT_AUTENTICADO, SIGN_CCT);
 
   const { resumen, detalle } = await cliente.buscarPlanPorSolicitud({

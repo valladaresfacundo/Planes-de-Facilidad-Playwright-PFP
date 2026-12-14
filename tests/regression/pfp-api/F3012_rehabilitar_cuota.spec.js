@@ -37,7 +37,7 @@ test('TC_REG_F3012_001 — rechazar una cuota en ambos vencimientos y rehabilita
   expect(cuota.nro, 'NUNCA usar cuota 1 — dispara Nulidad automática del plan (F3011)').toBeGreaterThan(1);
   console.log(`TC_REG_F3012_001 — plan ${solicitud}, cuota ${cuota.nro}`);
 
-  const cliente = new PfpApiClient(request, 'qa-av');
+  const cliente = new PfpApiClient(request);
   const estadoCuota = async () => (await estadoPlan(solicitud)).cuotas.find(c => c.nro === cuota.nro).estado;
 
   await operarCuota(cliente, solicitud, cuota.nro, { resultado: 'rechazo', vencimiento: 1 });

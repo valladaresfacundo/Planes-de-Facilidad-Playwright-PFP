@@ -32,7 +32,7 @@ const { test, expect } = require('@playwright/test');
 const { LoginPage } = require('../../../pages/LoginPage');
 const { PFPPage } = require('../../../pages/PFPPage');
 const { withTracerInstance } = require('../../../lib/mongoAdmin');
-const { AMBIENTES, CONTRIBUYENTES, SIGN_CCT, PLANES_CONOCIDOS } = require('../../../fixtures/test-data');
+const { AMBIENTE, AMBIENTES, CONTRIBUYENTES, SIGN_CCT, PLANES_CONOCIDOS } = require('../../../fixtures/test-data');
 
 // Mismo valor exacto del caso real de producción — 30/04, 21hs Argentina,
 // cae justo después de cruzar la medianoche UTC.
@@ -55,7 +55,7 @@ test('BUG_HUSO_HORARIO — "Fecha de alta" debe mostrar la fecha en hora Argenti
     }));
 
     const loginPage = new LoginPage(page);
-    await loginPage.login(AMBIENTES.QA_AV, CONTRIBUYENTES.conPlan.cuit, SIGN_CCT);
+    await loginPage.login(AMBIENTES[AMBIENTE], CONTRIBUYENTES.conPlan.cuit, SIGN_CCT);
     const portalPage = loginPage.obtenerPagina();
     const pfpPage = new PFPPage(portalPage);
 
