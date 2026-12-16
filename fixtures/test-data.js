@@ -373,9 +373,9 @@ const PLANES_POR_AMBIENTE = {
   QA_HOMO: {
     vigente: '1523073242',
     paraNulidad: '1523073243',
-    paraCAEnviadaDebito: '1523073244',
+    paraCAEnviadaDebito: '1523073246',
     paraCARechazada: '1523073245',
-    paraCARehabilitada: '1523073246',
+    paraCARehabilitada: '1523073244',
     plan890Alternativo: '2223000130',
   },
 };

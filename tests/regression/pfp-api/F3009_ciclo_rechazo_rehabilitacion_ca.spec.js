@@ -35,6 +35,17 @@ async function estadoPlan(idSolicitud) {
   return { doc, estado: doc?.states?.find(s => s.statechart === 'PFP')?.state };
 }
 
+// El motor procesa los formularios por cola (visto 16/12: más de 3 s) — consultar hasta que el
+// estado deje de ser `antes` (máx. 60 s) en vez de una pausa fija.
+async function esperarCambio(idSolicitud, antes, maxMs = 60000) {
+  const limite = Date.now() + maxMs;
+  for (;;) {
+    await new Promise(r => setTimeout(r, 2000));
+    const { estado } = await estadoPlan(idSolicitud);
+    if (estado !== antes || Date.now() > limite) return estado;
+  }
+}
+
 test('TC_REG_CA_001 — rechazar el débito de una CA en curso (CA_ENVIADA_DEBITO → CA_RECHAZADA)', async ({ request }) => {
   test.skip(!PLANES_CONOCIDOS.paraCAEnviadaDebito, 'Requiere PLANES_CONOCIDOS.paraCAEnviadaDebito en fixtures/test-data.js');
 
@@ -64,7 +75,7 @@ test('TC_REG_CA_001 — rechazar el débito de una CA en curso (CA_ENVIADA_DEBIT
   const resultado = await cliente.rechazarCancelacionAnticipada(payload);
   console.log(`TC_REG_CA_001 — rechazo CA: ${JSON.stringify(resultado)}`);
 
-  await new Promise(r => setTimeout(r, 3000));
+  await esperarCambio(idSolicitud, 'CA_ENVIADA_DEBITO');
   const { estado: estadoFinal } = await estadoPlan(idSolicitud);
   console.log(`TC_REG_CA_001 — estado final: ${estadoFinal}`);
   expect(estadoFinal).toBe('CA_RECHAZADA');
@@ -84,7 +95,7 @@ test('TC_REG_CA_002 — rehabilitar una CA rechazada (CA_RECHAZADA → CA_REHABI
   const resultado = await cliente.solicitarCancelacionAnticipada({ idTracer: doc._id, idDuty: doc.idDuty, usuario: cuit });
   console.log(`TC_REG_CA_002 — SolicitarCancelacionAnticipada: ${JSON.stringify(resultado)}`);
 
-  await new Promise(r => setTimeout(r, 1500));
+  await esperarCambio(idSolicitud, 'CA_RECHAZADA');
   const { estado: estadoFinal } = await estadoPlan(idSolicitud);
   console.log(`TC_REG_CA_002 — estado final: ${estadoFinal}`);
   expect(estadoFinal).toBe('CA_REHABILITADA');
@@ -105,7 +116,7 @@ test('TC_REG_CA_003 — cerrar el ciclo desde una CA rehabilitada (CA_REHABILITA
   const resultadoDebito = await cliente.generarDebitosCancelacionAnticipada(fechaEmisionDGR);
   console.log(`TC_REG_CA_003 — F3009 (re-débito): ${JSON.stringify(resultadoDebito)}`);
 
-  await new Promise(r => setTimeout(r, 1500));
+  await esperarCambio(idSolicitud, 'CA_REHABILITADA');
   ({ doc, estado } = await estadoPlan(idSolicitud));
   console.log(`TC_REG_CA_003 — estado tras re-débito: ${estado}`);
   expect(estado).toBe('CA_ENVIADA_DEBITO');
@@ -113,7 +124,7 @@ test('TC_REG_CA_003 — cerrar el ciclo desde una CA rehabilitada (CA_REHABILITA
   const resultadoPago = await cliente.generarPagoCuotas({ fechaEmisionDGR, idSolicitud, pagoRechazado: false, esCancelacionAnticipada: true });
   console.log(`TC_REG_CA_003 — F3008 (pago final): ${JSON.stringify(resultadoPago)}`);
 
-  await new Promise(r => setTimeout(r, 1500));
+  await esperarCambio(idSolicitud, 'CA_ENVIADA_DEBITO');
   ({ estado } = await estadoPlan(idSolicitud));
   console.log(`TC_REG_CA_003 — estado final: ${estado}`);
   expect(estado).toBe('CA_PAGADA');

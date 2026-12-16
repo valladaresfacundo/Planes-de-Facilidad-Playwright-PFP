@@ -20,7 +20,7 @@ module.exports = defineConfig({
     actionTimeout: 30000,
     navigationTimeout: 60000,
     video: 'on-first-retry',
-    screenshot: 'only-on-failure',
+    screenshot: process.env.SCREENSHOT || 'only-on-failure', // SCREENSHOT=on: captura de todos los tests (evidencia)
     headless: false,
   },
   timeout: 120000,
