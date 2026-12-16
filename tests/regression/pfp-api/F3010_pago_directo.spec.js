@@ -17,10 +17,15 @@
 const { test, expect } = require('@playwright/test');
 const { PfpApiClient } = require('../../../lib/pfpApiClient');
 const { obtenerIdDebito } = require('../../../lib/mongoAdmin');
-const { SIGN_CCT, PLANES_CONOCIDOS, CUIT_AUTENTICADO } = require('../../../fixtures/test-data');
+const { SIGN_CCT, PLANES_CONOCIDOS, CUIT_AUTENTICADO: CUIT_POR_DEFECTO } = require('../../../fixtures/test-data');
+const { cuitDelPlan } = require('../../../lib/fabricaPlanes');
+// Dueño real de PLANES_CONOCIDOS.vigente, leído de Mongo (los planes salen de
+// distintos CUITs según el ambiente — ver fixtures/test-data.js).
+let CUIT_AUTENTICADO = CUIT_POR_DEFECTO;
 
 test('TC_REG_F3010_001 — pago real de la cuota 1 del plan VIGENTE conocido', async ({ request }) => {
   test.skip(!PLANES_CONOCIDOS.vigente, 'Requiere PLANES_CONOCIDOS.vigente en fixtures/test-data.js');
+  CUIT_AUTENTICADO = await cuitDelPlan(PLANES_CONOCIDOS.vigente).catch(() => CUIT_POR_DEFECTO);
 
   const cliente = new PfpApiClient(request);
   await cliente.autenticar(CUIT_AUTENTICADO, SIGN_CCT);

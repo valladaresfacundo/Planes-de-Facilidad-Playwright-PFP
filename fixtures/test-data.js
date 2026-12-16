@@ -68,8 +68,10 @@ const CONTRIBUYENTES = {
   // hasta ahora en el resto de la suite la cumple. Este SÍ la cumple,
   // confirmado real: acogimiento generado con éxito (ver PLANES_CONOCIDOS.
   // plan890 más abajo). Impuesto: IIBB - Convenio Multilateral (tax 2).
+  // 2026-12-16: 20226452614 quedó bloqueado por la regla de 90 días en tax 2 →
+  // 30686855860 (tax 2 habilitado en la 890, 5 períodos 2023/02 y 2025/08–11).
   con890: {
-    cuit: '20226452614',
+    cuit: '30686855860',
     impuesto: 'IIBB - Convenio Multilateral',
   },
 };
@@ -232,7 +234,10 @@ const PLANES_CONOCIDOS = {
   // cuotas 2 y 3 rotas (RECHAZADA/RECHAZADO, vencimientos ya pasados) — la
   // reversa NO redistribuye cuotas (F3015/F3016 no son un efecto colateral
   // automático). Pedir un plan CADUCO nuevo antes de reusar F3006/F3016.
-  caduco: null, // → F3006 Reversa de Caducidad (Portal Agente o API ReversarCaducidades)
+  // 2026-12-16: 1523073148 (stock del 16/10, CUIT 27236036044, 6 cuotas: c1 PAGADA, c2/c3
+  // A_REHABILITAR) caducado con GenerarCaducidadPorSolicitud (publicador qa-av, fecha futura
+  // 2027-05-25). Compartido por los dos ambientes: el test de UI no confirma la reversa.
+  caduco: '1523073148', // → F3006 Reversa de Caducidad (Portal Agente o API ReversarCaducidades)
   // nulo: reemplazo provisto por el usuario el 2026-08-12 — el anterior (1523072944) se
   // consumió validando F3013 end-to-end y quedó VIGENTE. Mismo cuidado: si TC_AGPFP_008
   // corre hasta el final, este número también queda VIGENTE y hay que pedir otro reemplazo.
@@ -348,6 +353,33 @@ const PLANES_CONOCIDOS = {
   // no hereda la del plan de origen).
   plan890Reformulado: '1523073116',
 };
+
+// ─── Planes por ambiente ─────────────────────────────────────────────────────
+// QA_AV y QA_HOMO comparten Mongo: un plan que un test CONSUME (F3003/F3010 sobre
+// vigente, F3011/F3013 sobre paraNulidad, el ciclo de CA, la reformulación 890)
+// quedaría gastado para el otro ambiente. Cada ambiente tiene los suyos y pisan
+// los valores de arriba. Preparados 2026-12-16 (reports/datos-regresion-2026-12-16/):
+// 461 de 3 cuotas del CUIT de ejecución 20245605677 y 890 de 30686855860 (con890).
+// Los tests leen el CUIT dueño del plan desde Mongo (cuitDelPlan), no uno fijo.
+const PLANES_POR_AMBIENTE = {
+  QA_AV: {
+    vigente: '1523073237',             // VIGENTE, 3 cuotas sin tocar
+    paraNulidad: '1523073238',         // VIGENTE, cuota 1 NO_VENCIDA
+    paraCAEnviadaDebito: '1523073239', // CA_ENVIADA_DEBITO
+    paraCARechazada: '1523073240',     // CA_RECHAZADA
+    paraCARehabilitada: '1523073241',  // CA_REHABILITADA
+    plan890Alternativo: '2223000129',  // 890 VIGENTE, cuota 1 PAGADA
+  },
+  QA_HOMO: {
+    vigente: '1523073242',
+    paraNulidad: '1523073243',
+    paraCAEnviadaDebito: '1523073244',
+    paraCARechazada: '1523073245',
+    paraCARehabilitada: '1523073246',
+    plan890Alternativo: '2223000130',
+  },
+};
+Object.assign(PLANES_CONOCIDOS, PLANES_POR_AMBIENTE[AMBIENTE]);
 
 // Expediente estándar a usar siempre en las Reversas (F3006/F3013) — provisto por el usuario y
 // validado end-to-end en QA_HOMO el 2026-08-12 (flujo F3013 completo, ver PLANES_CONOCIDOS.nulo).

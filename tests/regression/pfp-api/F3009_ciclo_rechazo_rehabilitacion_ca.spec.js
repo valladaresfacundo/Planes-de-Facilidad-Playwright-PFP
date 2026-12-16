@@ -28,6 +28,7 @@ const { test, expect } = require('@playwright/test');
 const { PfpApiClient } = require('../../../lib/pfpApiClient');
 const { obtenerIdDebito, withTracerInstance } = require('../../../lib/mongoAdmin');
 const { SIGN_CCT, PLANES_CONOCIDOS, CONTRIBUYENTES } = require('../../../fixtures/test-data');
+const { cuitDelPlan } = require('../../../lib/fabricaPlanes');
 
 async function estadoPlan(idSolicitud) {
   const doc = await withTracerInstance(col => col.findOne({ 'content.IDSolicitud': idSolicitud, quota: 0 }));
@@ -38,7 +39,7 @@ test('TC_REG_CA_001 — rechazar el débito de una CA en curso (CA_ENVIADA_DEBIT
   test.skip(!PLANES_CONOCIDOS.paraCAEnviadaDebito, 'Requiere PLANES_CONOCIDOS.paraCAEnviadaDebito en fixtures/test-data.js');
 
   const idSolicitud = PLANES_CONOCIDOS.paraCAEnviadaDebito;
-  const cuit = CONTRIBUYENTES.conPlan.cuit;
+  const cuit = await cuitDelPlan(idSolicitud); // dueño real del plan (Mongo)
   const cliente = new PfpApiClient(request);
   await cliente.autenticar(cuit, SIGN_CCT);
 
@@ -73,7 +74,7 @@ test('TC_REG_CA_002 — rehabilitar una CA rechazada (CA_RECHAZADA → CA_REHABI
   test.skip(!PLANES_CONOCIDOS.paraCARechazada, 'Requiere PLANES_CONOCIDOS.paraCARechazada en fixtures/test-data.js');
 
   const idSolicitud = PLANES_CONOCIDOS.paraCARechazada;
-  const cuit = CONTRIBUYENTES.conPlan.cuit;
+  const cuit = await cuitDelPlan(idSolicitud); // dueño real del plan (Mongo)
   const cliente = new PfpApiClient(request);
   await cliente.autenticar(cuit, SIGN_CCT);
 
@@ -93,7 +94,7 @@ test('TC_REG_CA_003 — cerrar el ciclo desde una CA rehabilitada (CA_REHABILITA
   test.skip(!PLANES_CONOCIDOS.paraCARehabilitada, 'Requiere PLANES_CONOCIDOS.paraCARehabilitada en fixtures/test-data.js');
 
   const idSolicitud = PLANES_CONOCIDOS.paraCARehabilitada;
-  const cuit = CONTRIBUYENTES.conPlan.cuit;
+  const cuit = await cuitDelPlan(idSolicitud); // dueño real del plan (Mongo)
   const cliente = new PfpApiClient(request);
   await cliente.autenticar(cuit, SIGN_CCT);
 

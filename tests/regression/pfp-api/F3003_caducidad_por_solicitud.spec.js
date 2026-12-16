@@ -23,7 +23,11 @@
 const { test, expect } = require('@playwright/test');
 const { PfpApiClient } = require('../../../lib/pfpApiClient');
 const { actualizarFechasCuota, buscarPlanPorSolicitud: buscarPlanEnMongo, estadoActual, obtenerIdDebito } = require('../../../lib/mongoAdmin');
-const { SIGN_CCT, PLANES_CONOCIDOS, CUIT_AUTENTICADO } = require('../../../fixtures/test-data');
+const { SIGN_CCT, PLANES_CONOCIDOS, CUIT_AUTENTICADO: CUIT_POR_DEFECTO } = require('../../../fixtures/test-data');
+const { cuitDelPlan } = require('../../../lib/fabricaPlanes');
+// Dueño real de PLANES_CONOCIDOS.vigente, leído de Mongo (los planes salen de
+// distintos CUITs según el ambiente — ver fixtures/test-data.js).
+let CUIT_AUTENTICADO = CUIT_POR_DEFECTO;
 
 function fechaISO(diasAtras) {
   const d = new Date();
@@ -59,6 +63,7 @@ async function pagarORechazar(cliente, { resumen, cuota, correcto }) {
 
 test('TC_REG_F3003_001 — caducar el plan VIGENTE conocido vía GenerarCaducidadPorSolicitud', async ({ request }) => {
   test.skip(!PLANES_CONOCIDOS.vigente, 'Requiere PLANES_CONOCIDOS.vigente en fixtures/test-data.js');
+  CUIT_AUTENTICADO = await cuitDelPlan(PLANES_CONOCIDOS.vigente).catch(() => CUIT_POR_DEFECTO);
   test.skip(!process.env.MONGO_URI, 'Requiere MONGO_URI en .env — ver .env.example y lib/mongoAdmin.js');
 
   const cliente = new PfpApiClient(request);

@@ -22,13 +22,14 @@ const { test, expect } = require('@playwright/test');
 const { PfpApiClient } = require('../../../lib/pfpApiClient');
 const { obtenerIdDebito, buscarPlanPorSolicitud: buscarPlanEnMongo, estadoActual } = require('../../../lib/mongoAdmin');
 const { SIGN_CCT, PLANES_CONOCIDOS, CONTRIBUYENTES } = require('../../../fixtures/test-data');
+const { cuitDelPlan } = require('../../../lib/fabricaPlanes');
 
 test('TC_REG_F3011_001 — rechazar cuota 1 dispara Nulidad automática, y ReversarNulidades revierte a VIGENTE', async ({ request }) => {
   test.skip(!PLANES_CONOCIDOS.paraNulidad, 'Requiere PLANES_CONOCIDOS.paraNulidad en fixtures/test-data.js');
   test.skip(!process.env.MONGO_URI, 'Requiere MONGO_URI en .env — ver .env.example y lib/mongoAdmin.js');
 
   const idSolicitud = PLANES_CONOCIDOS.paraNulidad;
-  const cuit = CONTRIBUYENTES.conPlan.cuit;
+  const cuit = await cuitDelPlan(idSolicitud); // dueño real del plan (Mongo)
   const cliente = new PfpApiClient(request);
   await cliente.autenticar(cuit, SIGN_CCT);
 
