@@ -22,6 +22,12 @@ module.exports = defineConfig({
     video: 'on-first-retry',
     screenshot: process.env.SCREENSHOT || 'only-on-failure', // SCREENSHOT=on: captura de todos los tests (evidencia)
     headless: false,
+    // CHROMIUM_HOST_RESOLVER (en .env): fija la IP de *.agip.gob.ar cuando Chromium
+    // no resuelve el DNS de la VPN (ERR_NAME_NOT_RESOLVED intermitente en algunas PCs),
+    // p. ej. "MAP *.apps.ocp-test-hc.agip.gob.ar 10.33.150.6".
+    launchOptions: process.env.CHROMIUM_HOST_RESOLVER
+      ? { args: [`--host-resolver-rules=${process.env.CHROMIUM_HOST_RESOLVER}`] }
+      : {},
   },
   timeout: 120000,
   reporter: [

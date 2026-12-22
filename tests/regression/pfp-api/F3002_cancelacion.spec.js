@@ -19,15 +19,18 @@ const { test, expect } = require('@playwright/test');
 const { PfpApiClient } = require('../../../lib/pfpApiClient');
 const { obtenerIdDebito, withTracerInstance } = require('../../../lib/mongoAdmin');
 const { SIGN_CCT, PLANES_CONOCIDOS, CONTRIBUYENTES } = require('../../../fixtures/test-data');
+const { cuitDelPlan } = require('../../../lib/fabricaPlanes');
 
 test('TC_REG_F3002_001 — cancelar el plan cuando todas las cuotas están pagas', async ({ request }) => {
   test.skip(!PLANES_CONOCIDOS.paraCancelar, 'Requiere PLANES_CONOCIDOS.paraCancelar en fixtures/test-data.js');
 
+  // Dueño real del plan, leído de Mongo (los planes salen de distintos CUIT).
+  const cuit = await cuitDelPlan(PLANES_CONOCIDOS.paraCancelar).catch(() => CONTRIBUYENTES.conPlan.cuit);
   const cliente = new PfpApiClient(request);
-  await cliente.autenticar(CONTRIBUYENTES.conPlan.cuit, SIGN_CCT);
+  await cliente.autenticar(cuit, SIGN_CCT);
 
   const { resumen, detalle } = await cliente.buscarPlanPorSolicitud({
-    cuit: CONTRIBUYENTES.conPlan.cuit,
+    cuit,
     anio: new Date().getFullYear(),
     solicitud: PLANES_CONOCIDOS.paraCancelar,
   });
@@ -54,7 +57,7 @@ test('TC_REG_F3002_001 — cancelar el plan cuando todas las cuotas están pagas
     if (!idDebito) idDebito = await obtenerIdDebito(cuota.idTracerCuota);
 
     const payload = cliente.construirPayloadF3010({
-      cuit: CONTRIBUYENTES.conPlan.cuit,
+      cuit,
       cuota: {
         numeroCuota: cuota.numeroCuota,
         importeNominal: cuota.importeNominal,

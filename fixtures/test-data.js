@@ -364,6 +364,7 @@ const PLANES_CONOCIDOS = {
 const PLANES_POR_AMBIENTE = {
   QA_AV: {
     vigente: '1523073237',             // VIGENTE, 3 cuotas sin tocar
+    paraCancelar: '1523073251',        // 1 cuota VIGENTE (CUIT 27191402451) — el 1523073086 ya está CANCELADO
     paraNulidad: '1523073238',         // VIGENTE, cuota 1 NO_VENCIDA
     paraCAEnviadaDebito: '1523073239', // CA_ENVIADA_DEBITO
     paraCARechazada: '1523073240',     // CA_RECHAZADA
@@ -393,4 +394,25 @@ const EXPEDIENTE_REVERSA = {
   reparticion: 'DGR',
 };
 
-module.exports = { AMBIENTE, AMBIENTE_API, AMBIENTES, AMBIENTES_AGENTE, AMBIENTES_API, CONTRIBUYENTES, CUITS_EJECUCION, SIGN_CCT, CUIT_AUTENTICADO, PFP, AGENTE, SIGN_AGENTE, PLANES_CONOCIDOS, EXPEDIENTE_REVERSA };
+// ─── Regresión Portal Contribuyente / Agente (planilla "Casos Regresión") ───
+// Perfiles de contribuyente de los casos REG-NACHO. Se pueden pisar por .env
+// (REG_CUIT_<CLAVE>=cuit). Una clave sin CUIT deja sus escenarios en skip.
+// 30686855860 (AR CAP SRL): deuda en IIBB CL/CM/AR y Sellos, saldo a favor en
+// CM y CL, DDJJ con faltas — relevado en QA_AV el 2026-12-22.
+const CUITS_REGRESION = Object.fromEntries(Object.entries({
+  conDeudaYSaldoAFavor: '30686855860',
+  conDeudaVariosImpuestos: '30686855860',
+  conDDJJPresentadas: '30686855860',
+  conSaldoAFavor: '30686855860',   // SAF en IIBB CM (21 períodos) y CL (3)
+  sinSaldoAFavor: '20245605677',   // Compensar Saldo: "No tenés obligaciones con saldo a favor para Compensar."
+  ddjjAlDia: '30655116512',        // planilla: EDESUR, al día, Compañías Eléctricas
+  ddjjConFaltas: '20938942855',    // planilla: con faltas mensuales (IIBB CL + Sellos AR)
+  conCreditoMicrocentro: '30686855860', // la Devolución SAF lo rechaza por "crédito microcentro otorgado" (2026-12-22)
+  conPartidasABL: '',
+  conPatentesAutomotor: '',
+  conVep: '',                      // Portal Agente > VEP: AR CAP SRL no tiene VEP en QA_AV (2026-12-22)
+  conDevolucionSaf: '',            // Devolución SAF habilitada: saldo a favor IIBB, sin planes vigentes ni crédito Microcentro
+  safConPlanesVigentes: '20938942855', // saldo a favor $ 127.946 y 27 planes VIGENTES: Devolución SAF "Existen Planes de pago vigentes"
+}).map(([clave, cuit]) => [clave, process.env['REG_CUIT_' + clave.replace(/[A-Z]/g, m => '_' + m).toUpperCase()] || cuit]));
+
+module.exports = { CUITS_REGRESION, AMBIENTE, AMBIENTE_API, AMBIENTES, AMBIENTES_AGENTE, AMBIENTES_API, CONTRIBUYENTES, CUITS_EJECUCION, SIGN_CCT, CUIT_AUTENTICADO, PFP, AGENTE, SIGN_AGENTE, PLANES_CONOCIDOS, EXPEDIENTE_REVERSA };
